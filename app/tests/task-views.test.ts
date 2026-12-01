@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { inNow, isLater, inToday, inUpcoming, isUnscheduled, byPriority } from "../core/task-views";
+import { completedOn, inNow, isLater, inToday, inUpcoming, isUnscheduled, byPriority } from "../core/task-views";
 import type { Task } from "../core/model";
 const today = "2026-11-21";
 const task = (patch: Partial<Task>): Task =>
@@ -74,4 +74,13 @@ test("planner views exclude done and trashed tasks even when the date matches", 
     assert.equal(inUpcoming(task({ ...state, scheduled: "2026-11-24" }), today), false);
     assert.equal(isUnscheduled(task(state)), false);
   }
+});
+
+test("done today counts completions on the workspace's calendar day, not trashed ones", () => {
+  // 20:00 UTC on the 20th is already the 21st in Kolkata.
+  const late = task({ status: "done", completedAt: "2026-11-20T20:00:00Z" });
+  assert.equal(completedOn(late, today, "Asia/Kolkata"), true);
+  assert.equal(completedOn(late, today, "UTC"), false);
+  assert.equal(completedOn({ ...late, trashed: true }, today, "Asia/Kolkata"), false);
+  assert.equal(completedOn(task({ completedAt: "2026-11-21T08:00:00Z" }), today, "UTC"), false);
 });

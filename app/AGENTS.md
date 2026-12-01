@@ -1,6 +1,6 @@
 # Todo application instructions
 
-Todo is a single-owner browser planner served by Node and backed by SQLite. Follow the [Today upgrade plan](../docs/superpowers/plans/2026-11-27-todo-upgrade.md) and [desktop and phone mockups](../docs/superpowers/specs/2026-11-27-today-mockups.html). Agents use MCP or the signed-in API. Keep one writer and preserve revision checks, draft recovery and Undo.
+Todo is a single-owner browser planner served by Node and backed by SQLite. Follow the Daylight tab of the [design mockups](../docs/superpowers/specs/2026-12-01-ui-directions.html): a time-of-day sky behind glass surfaces, with the open task lifted as a card. Build new surfaces from the glass and raise tokens in `src/base.css`, not flat borders. Agents use MCP or the signed-in API. Keep one writer and preserve revision checks, draft recovery and Undo.
 
 Today is the primary view. Keep capture and inline notes within reach, reserve width for titles, and let crowded lists and project navigation scroll independently. Treat dark mode, reduced motion, large text, keyboard use and narrow phone layouts as primary surfaces. Prefer contextual actions and verify changes with a populated temporary workspace in a browser.
 

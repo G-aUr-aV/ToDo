@@ -612,7 +612,7 @@ export function TaskEditor({
               Reopen
             </Button>
           ) : (
-            <Button icon="check" onClick={() => void finish()}>
+            <Button icon="check" className="complete-button" onClick={() => void finish()}>
               Complete <kbd>{modifierKey()} ↵</kbd>
             </Button>
           )}

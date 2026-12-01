@@ -1,3 +1,4 @@
+import { dayInZone } from "./dates";
 import type { Task } from "./model";
 export function active(task: Task) {
   return !task.trashed && task.status !== "done";
@@ -22,6 +23,11 @@ export function inToday(task: Task, today: string) {
 }
 export function inUpcoming(task: Task, today: string) {
   return active(task) && task.scheduled !== null && task.scheduled > today;
+}
+/** Completed on the given calendar day in the workspace timezone. */
+export function completedOn(task: Task, day: string, timezone: string) {
+  return !task.trashed && task.status === "done" && !!task.completedAt &&
+    dayInZone(new Date(task.completedAt), timezone) === day;
 }
 export function isUnscheduled(task: Task) {
   return active(task) && task.scheduled === null;

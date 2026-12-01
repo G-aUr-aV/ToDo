@@ -6,4 +6,6 @@ On desktop the project sidebar and task rows scroll independently. Today has a c
 
 Completing a task updates the list after a successful save. Undo and reopening from Done support recovery. A failed edit retains its draft. A concurrent change pauses saving and gives the owner a choice to copy the draft or discard and reload. The interface supports keyboard navigation, reduced motion, larger text and dark mode.
 
-[Interactive desktop and phone mockups](superpowers/specs/2026-11-27-today-mockups.html) · [Upgrade plan](superpowers/plans/2026-11-27-todo-upgrade.md)
+The look is called Daylight. The page sits on a sky that follows the hour in the workspace timezone, and panels are frosted glass raised above it. A sun climbs an arc on Today as planned tasks are completed.
+
+[Design mockups (Daylight tab)](superpowers/specs/2026-12-01-ui-directions.html)

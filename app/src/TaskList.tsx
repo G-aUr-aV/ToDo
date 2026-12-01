@@ -1,4 +1,4 @@
-import { memo, useId, useRef, useState, type ReactNode } from "react";
+import { memo, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Project, Snapshot, Task } from "../core/model";
 import { checkItems } from "../core/checklist";
 import { titleParts } from "./rich-title-parts";
@@ -58,16 +58,19 @@ export function CheckButton({
   label: string;
   onClick: () => void;
 }) {
+  const [pop, setPop] = useState(false);
   return (
     <button
       type="button"
-      className={"check" + (checked ? " on" : "")}
+      className={"check" + (checked ? " on" : "") + (pop ? " pop" : "")}
       aria-label={label}
       aria-pressed={checked}
       onClick={(e) => {
         e.stopPropagation();
+        if (!checked) setPop(true);
         onClick();
       }}
+      onAnimationEnd={(e) => e.animationName === "check-burst" && setPop(false)}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M6.5 12.5l3.6 3.6 7.4-8" />
@@ -205,6 +208,7 @@ export function TaskRow({
         (open ? " open" : "")
       }
       data-task-id={task.id}
+      style={task.projectId ? ({ "--pc": projectColor(task.projectId) } as CSSProperties) : undefined}
     >
       <div className="row-inner">
         {open ? (

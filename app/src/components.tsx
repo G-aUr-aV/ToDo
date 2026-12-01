@@ -303,3 +303,34 @@ function useMedia(query: string) {
   }, [query]);
   return [value, setValue] as const;
 }
+
+/** Today's progress: the sun climbs the arc as planned tasks are completed. */
+export function DayArc({ done, total }: { done: number; total: number }) {
+  const share = total ? done / total : 0;
+  return (
+    <div className="day-arc" role="img" aria-label={`${done} of ${total} done today`}>
+      <svg viewBox="0 0 236 124" aria-hidden="true">
+        <defs>
+          <linearGradient id="day-arc-gradient" x1="0" x2="1">
+            <stop offset="0" style={{ stopColor: "var(--sun-2)" }} />
+            <stop offset="1" style={{ stopColor: "var(--sun)" }} />
+          </linearGradient>
+        </defs>
+        <path className="day-arc-track" d="M18 112 A100 100 0 0 1 218 112" />
+        <path
+          className="day-arc-progress"
+          d="M18 112 A100 100 0 0 1 218 112"
+          pathLength={100}
+          strokeDasharray="100"
+          strokeDashoffset={100 - share * 100}
+        />
+        <line className="day-arc-horizon" x1="0" y1="112" x2="236" y2="112" />
+        <g className="day-arc-sun" style={{ transform: `rotate(${share * 180}deg)` }}>
+          <circle cx="18" cy="112" r="8" />
+        </g>
+        <text className="day-arc-count" x="118" y="94" textAnchor="middle">{done}</text>
+        <text className="day-arc-label" x="118" y="110" textAnchor="middle">of {total} done</text>
+      </svg>
+    </div>
+  );
+}

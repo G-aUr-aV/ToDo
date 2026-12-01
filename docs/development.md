@@ -9,7 +9,7 @@ Use Node 24.18 or newer within the Node 24 line. On macOS/Linux, `scripts/local-
 | `app/src/` | Todo React interface |
 | `app/core/` | SQLite workspace, legacy vault reader, dates, rollover and recurrence |
 | `app/server/` | Fastify API, owner authentication and storage setup |
-| `app/public/` | Website artwork, favicon and licensed fonts |
+| `app/public/` | Favicon, icon license and the licensed Geist font |
 | `app/scripts/` | Setup, development, build, startup and deployment checks |
 | `app/tests/` | Core, API, setup and UI-logic regression tests |
 | `.agents/skills/todo-setup/` | Portable agent instructions for setup |

@@ -1,3 +1,4 @@
+import { paintSky } from "./sky";
 import { readStored } from "./storage";
 
 export const appearanceKey = "todo:appearance";
@@ -32,4 +33,5 @@ export function applyAppearance(appearance: Appearance) {
   root.dataset.theme = dark ? "dark" : "light";
   root.dataset.text = appearance.text;
   root.dataset.motion = appearance.motion;
+  paintSky();
 }

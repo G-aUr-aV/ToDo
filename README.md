@@ -61,4 +61,4 @@ Use temporary `VAULT_PATH`/`STATE_PATH` directories when developing with a produ
 
 ## License
 
-Todo is available under the [MIT License](LICENSE). Bundled [Tabler icons](app/public/icons/LICENSE) and the [Inter font](app/public/fonts/OFL.txt) retain their own license notices.
+Todo is available under the [MIT License](LICENSE). Bundled [Tabler icons](app/public/icons/LICENSE) and the [Geist font](app/public/fonts/OFL-Geist.txt) retain their own license notices.

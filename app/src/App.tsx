@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { writeStored } from "./storage";
 import { appearanceKey, applyAppearance, readAppearance, type Appearance } from "./appearance";
+import { paintSky } from "./sky";
 import type { Task, Project, Snapshot, TaskPatch, Version } from "../core/model";
-import { active, inToday, inUpcoming, isUnscheduled, byPriority } from "../core/task-views";
+import { active, completedOn, inToday, inUpcoming, isUnscheduled, byPriority } from "../core/task-views";
 import type { SessionInfo } from "../core/protocol";
 import { call, subscribe, ClientError } from "./client";
-import { Banner, Button, Empty, Field, Icon, Modal, modifierKey, copyText, errorMessage } from "./components";
+import { Banner, Button, DayArc, Empty, Field, Icon, Modal, modifierKey, copyText, errorMessage } from "./components";
 import { TaskEditor, form, type CardActions } from "./Editor";
 import { Settings } from "./Settings";
 import { TrashView } from "./TrashView";
@@ -101,6 +102,13 @@ export default function App() {
     system.addEventListener("change", apply);
     return () => system.removeEventListener("change", apply);
   }, [appearance]);
+  const timezone = snapshot?.preferences.timezone;
+  useEffect(() => {
+    if (!timezone) return;
+    paintSky(timezone);
+    const timer = setInterval(() => paintSky(timezone), 5 * 60_000);
+    return () => clearInterval(timer);
+  }, [timezone]);
   const load = useCallback(async () => {
     try {
       const data = await call<Snapshot>("snapshot");
@@ -267,12 +275,15 @@ export default function App() {
       return next;
     });
     setGhosts((current) => new Map(current).set(task.id, { task, phase: "pending" }));
+    const started = Date.now();
     const result = await mutate(task, patch, message, (detail) =>
       setFailed((current) => new Map(current).set(task.id, detail)),
     );
     if (result) {
+      // A completed row stays a moment so its tick and burst can play before it collapses.
+      if (!reducedMotion() && patch.status === "done") await wait(Math.max(0, 480 - (Date.now() - started)));
       setGhosts((current) => new Map(current).set(task.id, { task, phase: "leaving" }));
-      if (!reducedMotion()) await wait(155);
+      if (!reducedMotion()) await wait(245);
       const rows = [...document.querySelectorAll<HTMLElement>(".workspace-scroll [data-task-id]")];
       const index = rows.findIndex((row) => row.dataset.taskId === task.id);
       const row = rows[index];
@@ -533,6 +544,7 @@ export default function App() {
   const project = s.projects.find((p) => p.id === filterProject) ?? null;
   const scoped = open.filter((t) => !filterProject || t.projectId === filterProject);
   const todayTasks = open.filter((task) => inToday(task, s.today)).sort(byPriority);
+  const doneToday = s.tasks.filter((task) => completedOn(task, s.today, s.preferences.timezone)).length;
   const upcoming = open.filter((task) => inUpcoming(task, s.today)).sort((a, b) =>
     (a.scheduled ?? "").localeCompare(b.scheduled ?? "") || byPriority(a, b),
   );
@@ -653,9 +665,7 @@ export default function App() {
       </a>
       <aside className="sidebar" aria-label="Workspace navigation">
         <div className="wordmark">
-          <span className="mark">
-            <Icon name="notebook" size={24} />
-          </span>
+          <span className="mark" aria-hidden="true"><i /></span>
           Todo
         </div>
         <button className="search-button" onClick={() => setFind(true)}>
@@ -706,6 +716,9 @@ export default function App() {
                   {titles[view]}
                 </h1>
                 {view === "today" && <time dateTime={s.today}>{longDate}</time>}
+                {view === "today" && todayTasks.length + doneToday > 0 && (
+                  <DayArc done={doneToday} total={todayTasks.length + doneToday} />
+                )}
               </>
             )}
           </div>
