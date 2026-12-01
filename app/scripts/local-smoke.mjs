@@ -94,6 +94,8 @@ try {
   assert.equal(page.status, 200);
   assert.match(await page.text(), /<title>Todo<\/title>/);
   assert.equal((await request("/favicon.png")).status, 200);
+  assert.match((await request("/manifest.webmanifest")).headers.get("content-type"), /manifest\+json/);
+  assert.match((await request("/sw.js")).headers.get("content-type"), /javascript/);
   await login();
   const events = await request("/api/events");
   assert.equal(events.status, 200);

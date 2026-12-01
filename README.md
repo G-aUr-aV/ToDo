@@ -26,6 +26,8 @@ The first start installs locked dependencies, builds the app and creates a SQLit
 
 Keep the server running while using Todo. Stop it with Ctrl+C. Browser windows all connect to that server.
 
+To give Todo its own window, choose **Install** in Chrome's or Edge's address bar. The installed app reuses one window, offers Today, Upcoming and Done from its Dock or taskbar icon, and shows today's open task count on that icon. When the server is stopped, it shows how to start it.
+
 For Docker on Linux/macOS, with Docker Compose installed:
 
 ```sh

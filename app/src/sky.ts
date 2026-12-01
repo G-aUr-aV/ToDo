@@ -67,4 +67,6 @@ export function paintSky(timezone = zone) {
   const root = document.documentElement;
   const colors = skyAt(hourInZone(new Date(), zone), root.dataset.theme === "dark" ? "dark" : "light");
   for (const [name, value] of Object.entries(colors)) root.style.setProperty("--" + name, value);
+  // The installed app's title bar takes the colour of the top of the sky.
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", colors["sky-d"]);
 }

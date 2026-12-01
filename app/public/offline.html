@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#eef1f8" />
+    <title>Todo is not running</title>
+    <style>
+      :root { color-scheme: light dark; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        box-sizing: border-box;
+        color: #191c2b;
+        background:
+          radial-gradient(70% 60% at 70% -8%, #ffc785, transparent 62%),
+          radial-gradient(60% 55% at 4% 6%, #b4a3ff, transparent 60%),
+          linear-gradient(180deg, #f2e8f7, #ece6f6);
+      }
+      main {
+        max-width: 420px;
+        padding: 32px 30px;
+        border: 1px solid rgb(255 255 255 / 72%);
+        border-radius: 26px;
+        background: rgb(255 255 255 / 80%);
+        box-shadow: inset 0 1px 0 #fff, 0 18px 36px -10px rgb(52 40 104 / 22%), 0 56px 96px -36px rgb(52 40 104 / 38%);
+      }
+      svg { display: block; }
+      h1 { margin: 18px 0 8px; font-size: 26px; letter-spacing: -0.03em; }
+      p { margin: 0 0 14px; color: #5b6074; line-height: 1.5; }
+      code { font: 13px ui-monospace, "SF Mono", Menlo, monospace; background: rgb(25 28 43 / 6%); padding: 2px 6px; border-radius: 6px; }
+      a {
+        display: inline-block;
+        margin-top: 6px;
+        padding: 9px 16px;
+        border-radius: 11px;
+        background: #191c2b;
+        color: #fff;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        body { color: #eef0fb; background: radial-gradient(70% 60% at 70% -8%, #5a2244, transparent 62%), radial-gradient(60% 55% at 4% 6%, #33266b, transparent 60%), linear-gradient(180deg, #140f1d, #0d0a14); }
+        main { background: rgb(34 37 58 / 88%); border-color: rgb(255 255 255 / 10%); box-shadow: 0 22px 44px -12px rgb(0 0 0 / 60%); }
+        p { color: #9ca2ba; }
+        code { background: rgb(255 255 255 / 8%); }
+        a { background: #fff; color: #10121c; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x1="0.1" y1="0" x2="0.9" y2="1">
+            <stop offset="0" stop-color="#6976ff"/>
+            <stop offset="0.5" stop-color="#b6a2ff"/>
+            <stop offset="1" stop-color="#ffb59e"/>
+          </linearGradient>
+          <linearGradient id="tick" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ff8a52"/>
+            <stop offset="1" stop-color="#e04f86"/>
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="15" fill="url(#sky)"/>
+        <circle cx="32" cy="32" r="19" fill="#fff"/>
+        <path d="M23.5 32.5l6 6 11-12" fill="none" stroke="url(#tick)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h1>Todo isn't reachable</h1>
+      <p>The Todo server on this computer isn't running, so your tasks can't load. Your saved tasks are safe.</p>
+      <p>Start it from the Todo folder with <code>./start-docker.sh</code> or <code>npm start</code>, then try again.</p>
+      <a href="/">Try again</a>
+    </main>
+  </body>
+</html>

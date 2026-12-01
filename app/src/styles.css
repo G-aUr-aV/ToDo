@@ -46,6 +46,21 @@ body::after {
     radial-gradient(1px 1px at 91% 31%, #fff5, transparent), radial-gradient(1.2px 1.2px at 47% 38%, #fff4, transparent),
     radial-gradient(1px 1px at 22% 44%, #fff5, transparent), radial-gradient(1px 1px at 70% 48%, #fff3, transparent);
 }
+/* Installed with the title bar hidden, the sky runs to the top edge. Content starts below the window controls. */
+@media (display-mode: window-controls-overlay) {
+  #root::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: env(titlebar-area-x, 0);
+    width: env(titlebar-area-width, 100%);
+    height: env(titlebar-area-height, 0px);
+    z-index: 100;
+    -webkit-app-region: drag;
+    app-region: drag;
+  }
+  .app-shell { padding-top: env(titlebar-area-height, 0px); }
+}
 @keyframes sky-drift {
   from { transform: translate3d(-2%, -1%, 0) rotate(0); }
   to { transform: translate3d(3%, 2%, 0) rotate(6deg); }

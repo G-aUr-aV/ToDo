@@ -1,0 +1,59 @@
+{
+  "id": "/",
+  "name": "Todo",
+  "short_name": "Todo",
+  "description": "Plan your day, capture tasks and keep track of completed work.",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": [
+    "productivity"
+  ],
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  },
+  "background_color": "#eef1f8",
+  "theme_color": "#eef1f8",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Today",
+      "url": "/?view=today",
+      "icons": [
+        { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }
+      ]
+    },
+    {
+      "name": "Upcoming",
+      "url": "/?view=upcoming",
+      "icons": [
+        { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }
+      ]
+    },
+    {
+      "name": "Done",
+      "url": "/?view=done",
+      "icons": [
+        { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }
+      ]
+    }
+  ],
+  "screenshots": [
+    { "src": "/screenshots/today-wide.webp", "sizes": "1280x800", "type": "image/webp", "form_factor": "wide", "label": "Today, with a task open as a card" },
+    { "src": "/screenshots/upcoming-dark-wide.webp", "sizes": "1280x800", "type": "image/webp", "form_factor": "wide", "label": "Upcoming plans in dark mode" },
+    { "src": "/screenshots/today-narrow.webp", "sizes": "780x1688", "type": "image/webp", "form_factor": "narrow", "label": "Today on a phone" }
+  ]
+}

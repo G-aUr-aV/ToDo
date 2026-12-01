@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { writeStored } from "./storage";
 import { appearanceKey, applyAppearance, readAppearance, type Appearance } from "./appearance";
+import { linkedView } from "./links";
 import { paintSky } from "./sky";
 import type { Task, Project, Snapshot, TaskPatch, Version } from "../core/model";
 import { active, completedOn, inToday, inUpcoming, isUnscheduled, byPriority } from "../core/task-views";
@@ -109,6 +110,24 @@ export default function App() {
     const timer = setInterval(() => paintSky(timezone), 5 * 60_000);
     return () => clearInterval(timer);
   }, [timezone]);
+  useEffect(() => {
+    // The installed app reuses its window: a shortcut or link launch switches the view there.
+    type LaunchQueue = { setConsumer: (consumer: (params: { targetURL?: string }) => void) => void };
+    (window as Window & { launchQueue?: LaunchQueue }).launchQueue?.setConsumer(({ targetURL }) => {
+      const target = targetURL ? linkedView(targetURL) : null;
+      if (target) go(target);
+    });
+  }, []);
+  useEffect(() => {
+    // Installed, the app shows today's open count on its Dock or taskbar icon.
+    const badge = navigator as Navigator & {
+      setAppBadge?: (count: number) => Promise<void>;
+      clearAppBadge?: () => Promise<void>;
+    };
+    if (!snapshot || !badge.setAppBadge || !badge.clearAppBadge) return;
+    const count = snapshot.tasks.filter((task) => inToday(task, snapshot.today)).length;
+    void (count ? badge.setAppBadge(count) : badge.clearAppBadge()).catch(() => undefined);
+  }, [snapshot]);
   const load = useCallback(async () => {
     try {
       const data = await call<Snapshot>("snapshot");
@@ -116,7 +135,7 @@ export default function App() {
       setError("");
       if (!initialView.current) {
         initialView.current = true;
-        setView(data.preferences.startPage === "done" ? "done" : "today");
+        setView(linkedView(location.href) ?? (data.preferences.startPage === "done" ? "done" : "today"));
         const id = new URLSearchParams(location.search).get("task");
         const task = data.tasks.find((t) => t.id === id);
         if (task) {
