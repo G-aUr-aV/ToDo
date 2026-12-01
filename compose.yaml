@@ -11,6 +11,7 @@ services:
       PORT: "3000"
       VAULT_PATH: /vault
       STATE_PATH: /state
+      BACKUP_PATH: /backups
       PUBLIC_ORIGIN: "${TODO_PUBLIC_ORIGIN:-http://localhost:${TODO_PORT:-4310}}"
     volumes:
       - type: bind
@@ -22,6 +23,11 @@ services:
       - type: bind
         source: ${TODO_STATE_PATH:-./.todo-state/server}
         target: /state
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${TODO_BACKUP_PATH:-./.todo-state/backups}
+        target: /backups
         bind:
           create_host_path: false
     read_only: true

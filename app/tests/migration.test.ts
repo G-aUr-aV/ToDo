@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -8,7 +9,7 @@ import { defaultPreferences } from "../core/model";
 import { freshNote, hash } from "../core/notes";
 import { SqliteWorkspace } from "../core/sqlite-workspace";
 import { acquire, databaseFile, exists, legacyLock, restorePending, storageLock } from "../migration/files";
-import { backupStorage, migrate, restoreStorage } from "../migration/storage";
+import { backupStorage, dailyBackup, listBackups, migrate, restoreBackup, restoreStorage } from "../migration/storage";
 import { Auth } from "../server/auth";
 import { openWorkspace } from "../server/runtime";
 
@@ -211,4 +212,36 @@ test("ambiguous and invalid notes abort publication and can be explicitly resolv
   await fs.mkdir(path.join(empty, restorePending), { recursive: true });
   await assert.rejects(openWorkspace(path.join(parent, "absent-vault"), empty), /restore is pending/);
   assert.equal(await exists(path.join(empty, storageLock)), false);
+});
+
+test("daily backups run once a day, keep the 7 newest and restore in place after a safety copy", async (t) => {
+  const parent = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "todo-daily-"));
+  t.after(() => fs.rm(parent, { force: true, recursive: true }));
+  const backups = path.join(parent, "backups");
+  const handle = await openWorkspace(path.join(parent, "absent-vault"), path.join(parent, "state"));
+  try {
+    const workspace = handle.workspace;
+    const options = { state: handle.state, backups, check: handle.check };
+    const kept = await workspace.createTask({ requestId: randomUUID(), title: "Kept in backup" });
+    assert.equal((await dailyBackup({ ...options, day: "2026-12-01" })).created, "todo-2026-12-01");
+    assert.equal((await dailyBackup({ ...options, day: "2026-12-01" })).created, null);
+    const cliTarget = path.join(parent, "cli-restore");
+    await restoreStorage({ state: cliTarget, archive: path.join(backups, "todo-2026-12-01") });
+    assert.equal(await exists(path.join(cliTarget, databaseFile)), true);
+
+    await workspace.createTask({ requestId: randomUUID(), title: "Added after backup" });
+    await workspace.updateTask(kept.id, kept.revision, { title: "Renamed after backup" });
+    await assert.rejects(restoreBackup({ ...options, workspace, name: "../state", day: "2026-12-01" }), /no longer available/);
+    const result = await restoreBackup({ ...options, workspace, name: "todo-2026-12-01", day: "2026-12-01" });
+    assert.match(result.safety, /^todo-2026-12-01-before-restore-\d{6}$/);
+    assert.deepEqual((await workspace.snapshot()).tasks.map((task) => task.title), ["Kept in backup"]);
+
+    await fs.mkdir(path.join(backups, "my notes"));
+    for (let day = 2; day <= 10; day++) await dailyBackup({ ...options, day: `2026-12-${String(day).padStart(2, "0")}` });
+    const names = (await listBackups(backups)).map(({ name }) => name).sort();
+    assert.deepEqual(names, ["04", "05", "06", "07", "08", "09", "10"].map((day) => "todo-2026-12-" + day));
+    assert.equal(await exists(path.join(backups, "my notes")), true);
+  } finally {
+    await handle.close();
+  }
 });

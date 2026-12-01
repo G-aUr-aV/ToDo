@@ -144,6 +144,30 @@ export class SqliteWorkspace extends EventEmitter {
     await backup(this.db, destination);
   }
 
+  today() {
+    return dayInZone(this.clock(), this.preferences().timezone);
+  }
+
+  // Replaces all tasks, projects, history and settings with a validated backup in one transaction.
+  restoreFrom(file: string) {
+    this.checkLease();
+    this.db.prepare("ATTACH DATABASE ? AS restored").run(file);
+    try {
+      this.transact(() =>
+        this.db.exec(`
+          PRAGMA defer_foreign_keys = ON;
+          DELETE FROM versions; DELETE FROM notes; DELETE FROM settings;
+          INSERT INTO notes SELECT * FROM restored.notes;
+          INSERT INTO versions SELECT * FROM restored.versions;
+          INSERT INTO settings SELECT * FROM restored.settings;
+        `),
+      );
+    } finally {
+      this.db.exec("DETACH DATABASE restored");
+    }
+    this.refresh();
+  }
+
   private setting(key: string): string | undefined {
     return this.db.prepare("SELECT value FROM settings WHERE key = ?").get(key)
       ?.value as string | undefined;

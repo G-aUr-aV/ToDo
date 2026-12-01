@@ -78,6 +78,8 @@ Keep the resulting archive. Start the new app with the matching state directory,
 
 ## Back up and restore
 
+Todo saves a daily backup in `BACKUP_PATH` (default `.todo-state/backups`, Docker `TODO_BACKUP_PATH`). It checks every hour, so a day missed while the server was stopped is caught up after start. Each `todo-<day>` folder is a complete backup in the format below. Todo keeps the 7 newest daily backups and removes older ones. **Settings → Data** lists them. **Restore** replaces tasks, projects, history and settings, and first saves the current data as `todo-<day>-before-restore-<time>`. Sign-in and agent tokens stay unchanged. Those safety copies are removed after a week. To also bring back sign-in and agent credentials, use `npm run restore -- --backup` with a daily backup folder.
+
 Stop the writer for a complete backup, including sign-in and agent credentials. Use new, private directories for the destination.
 
 ```sh

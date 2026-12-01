@@ -9,6 +9,7 @@ export type RuntimeConfig = {
   host: string;
   root: string;
   state: string;
+  backups: string;
   publicOrigin: string;
 };
 
@@ -22,6 +23,7 @@ export function runtimeConfig(
   const host = env.HOST?.trim() || "127.0.0.1";
   const root = path.resolve(cwd, env.VAULT_PATH || "../Todo Vault");
   const state = path.resolve(cwd, env.STATE_PATH || "../.todo-state/server");
+  const backups = path.resolve(cwd, env.BACKUP_PATH || "../.todo-state/backups");
   const configuredOrigin = env.PUBLIC_ORIGIN ?? `http://localhost:${port}`;
   let origin: URL;
   try {
@@ -41,7 +43,9 @@ export function runtimeConfig(
       "PUBLIC_ORIGIN must contain only the http:// or https:// scheme, hostname and optional port.",
     );
   separate(root, state);
-  return { port, host, root, state, publicOrigin: origin.origin };
+  separate(root, backups);
+  separate(state, backups);
+  return { port, host, root, state, backups, publicOrigin: origin.origin };
 }
 
 async function canonicalPath(location: string): Promise<string> {
@@ -103,6 +107,8 @@ export async function openWorkspace(root: string, state: string) {
     const current = workspace;
     return {
       workspace: current,
+      state: stateDirectory,
+      check: lease.check,
       async close() {
         try {
           current.close();

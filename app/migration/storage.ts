@@ -2,7 +2,10 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync, backup } from "node:sqlite";
 import { isDeepStrictEqual } from "node:util";
+import { AppError } from "../core/model";
+import { addDays } from "../core/recurrence";
 import { initializeSchema } from "../core/sqlite-schema";
+import type { SqliteWorkspace } from "../core/sqlite-workspace";
 import { hash } from "../core/notes";
 import {
   acquire, databaseFile, digest, exists, inventory, legacyLock, newPath, ordinaryDirectory, ordinaryFile,
@@ -187,6 +190,22 @@ export async function migrate(options: {
   }
 }
 
+async function writeBackup(state: string, archive: string, check: () => void) {
+  await createArchive(archive, async () => {
+    const targetDb = path.join(archive, databaseFile);
+    const targetState = path.join(archive, stateName);
+    await fs.mkdir(targetState, { mode: 0o700 });
+    await copyDatabase(path.join(state, databaseFile), targetDb);
+    const entries = await inventory(state, { filter: privateStateFile, copyTo: targetState });
+    if (!isDeepStrictEqual(entries, await inventory(state, { filter: privateStateFile })))
+      throw new Error("Sign-in files changed during the backup. Try again.");
+    check();
+    await writeJson(path.join(archive, manifestFile), {
+      version: 1, kind: "todo-sqlite", database: await digest(targetDb), state: entries,
+    });
+  });
+}
+
 export async function backupStorage(options: { state: string; archive: string }) {
   const state = await ordinaryDirectory(options.state);
   const archive = await newPath(options.archive);
@@ -194,23 +213,75 @@ export async function backupStorage(options: { state: string; archive: string })
   const writer = await acquire(state, storageLock);
   try {
     if (await exists(path.join(state, restorePending))) throw new Error("This state has an incomplete restore.");
-    await createArchive(archive, async () => {
-      const targetDb = path.join(archive, databaseFile);
-      const targetState = path.join(archive, stateName);
-      await fs.mkdir(targetState, { mode: 0o700 });
-      await copyDatabase(path.join(state, databaseFile), targetDb);
-      const entries = await inventory(state, { filter: privateStateFile, copyTo: targetState });
-      if (!isDeepStrictEqual(entries, await inventory(state, { filter: privateStateFile })))
-        throw new Error("Private state changed during backup. Stop Todo and retry.");
-      writer.check();
-      await writeJson(path.join(archive, manifestFile), {
-        version: 1, kind: "todo-sqlite", database: await digest(targetDb), state: entries,
-      });
-    });
+    await writeBackup(state, archive, writer.check);
     return { archive };
   } finally {
     await writer.release();
   }
+}
+
+// Automatic backups live in their own folder as todo-<day>, plus todo-<day>-before-restore-<time>.
+const backupName = /^todo-(\d{4}-\d{2}-\d{2})(-before-restore-\d{6})?$/;
+const keepDaily = 7;
+export type BackupInfo = { name: string; day: string; beforeRestore: boolean; createdAt: string; size: number };
+
+export async function listBackups(directory: string): Promise<BackupInfo[]> {
+  let names: string[];
+  try {
+    names = await fs.readdir(await ordinaryDirectory(directory));
+  } catch {
+    throw new AppError(503, "BACKUPS_UNAVAILABLE", "Todo cannot open its backup folder. Check BACKUP_PATH and its permissions.");
+  }
+  const found: BackupInfo[] = [];
+  for (const name of names) {
+    const match = backupName.exec(name);
+    if (!match) continue;
+    const manifest = await readJson(path.join(directory, name, manifestFile)).catch(() => null) as Record<string, unknown> | null;
+    if (manifest?.version !== 1 || manifest.kind !== "todo-sqlite") continue;
+    const { size, mtime } = await fs.stat(path.join(directory, name, databaseFile));
+    found.push({ name, day: match[1], beforeRestore: !!match[2], createdAt: mtime.toISOString(), size });
+  }
+  return found.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+// Keeps the 7 newest daily backups, so a long downtime never leaves only one.
+export async function pruneBackups(directory: string, today: string) {
+  const backups = await listBackups(directory);
+  const cutoff = addDays(today, -7);
+  const expired = [
+    ...backups.filter((backup) => !backup.beforeRestore).sort((a, b) => b.day.localeCompare(a.day)).slice(keepDaily),
+    ...backups.filter((backup) => backup.beforeRestore && backup.day < cutoff),
+  ];
+  for (const { name } of expired) await fs.rm(path.join(directory, name), { recursive: true });
+  return expired.map(({ name }) => name);
+}
+
+// The running server holds the storage lock, so it passes its lease check instead.
+export async function dailyBackup(options: { state: string; backups: string; day: string; check: () => void }) {
+  await fs.mkdir(options.backups, { recursive: true, mode: 0o700 });
+  const archive = path.join(await ordinaryDirectory(options.backups), `todo-${options.day}`);
+  const created = !(await exists(archive));
+  if (created) await writeBackup(options.state, archive, options.check);
+  return { created: created ? path.basename(archive) : null, removed: await pruneBackups(options.backups, options.day) };
+}
+
+export async function restoreBackup(options: {
+  workspace: SqliteWorkspace; state: string; backups: string; name: string; day: string; check: () => void;
+}) {
+  const missingBackup = new AppError(404, "BACKUP_MISSING", "This backup is no longer available.");
+  if (!backupName.test(options.name)) throw missingBackup;
+  const archive = path.join(await ordinaryDirectory(options.backups), options.name);
+  const manifest = await readJson(path.join(archive, manifestFile)).catch(() => null) as Record<string, unknown> | null;
+  if (manifest?.version !== 1 || manifest.kind !== "todo-sqlite") throw missingBackup;
+  const file = await ordinaryFile(path.join(archive, databaseFile));
+  if (manifest.database !== await digest(file))
+    throw new AppError(422, "BACKUP_INVALID", "This backup does not match its manifest. Nothing was restored.");
+  await validateFile(file);
+  const time = new Date().toISOString().slice(11, 19).replaceAll(":", "");
+  const safety = path.join(path.dirname(archive), `todo-${options.day}-before-restore-${time}`);
+  await writeBackup(options.state, safety, options.check);
+  options.workspace.restoreFrom(file);
+  return { restored: options.name, safety: path.basename(safety) };
 }
 
 export async function restoreStorage(options: { state: string; archive?: string; database?: string; authState?: string }) {

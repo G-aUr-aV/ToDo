@@ -39,6 +39,8 @@ test("configuration rejects invalid ports, non-origin URLs and credentials insid
   for (const PUBLIC_ORIGIN of ["bad", "file:///tmp", "https://user:pass@todo.example", "https://todo.example/tasks", "https://todo.example?token=x", "https://todo.example/#task"])
     assert.throws(() => runtimeConfig({ PUBLIC_ORIGIN }, cwd), /PUBLIC_ORIGIN/);
   assert.throws(() => runtimeConfig({ VAULT_PATH: "/tmp/vault", STATE_PATH: "/tmp/vault/private" }, cwd), /separate/);
+  assert.equal(valid.backups, "/tmp/todo-config/.todo-state/backups");
+  assert.throws(() => runtimeConfig({ STATE_PATH: "/tmp/state", BACKUP_PATH: "/tmp/state/backups" }, cwd), /separate/);
 });
 
 test("setup rejects vault/state symlinks before creating private account files", async (t) => {

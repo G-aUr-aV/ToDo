@@ -12,14 +12,17 @@ import { operate, operations, errorData, type Workspace } from "../core/operatio
 import { Auth, WEEK } from "./auth";
 import { handleMcp } from "./mcp";
 import { routeFor } from "../core/protocol";
+import { listBackups, restoreBackup } from "../migration/storage";
 export async function createServer({
   vault,
   auth,
   publicOrigin,
   clientDir,
+  backups,
 }: {
   vault: Workspace;
   auth: Auth;
+  backups?: { state: string; backups: string; check: () => void };
   publicOrigin: string;
   clientDir?: string;
 }) {
@@ -209,6 +212,17 @@ export async function createServer({
       },
     });
   }
+  const backupsOff = () =>
+    new AppError(404, "BACKUPS_OFF", "Automatic backups are not set up on this server.");
+  app.get("/api/backups", async () => {
+    if (!backups) throw backupsOff();
+    return listBackups(backups.backups);
+  });
+  app.post("/api/backups/:name/restore", async (req) => {
+    if (!backups) throw backupsOff();
+    const { name } = z.object({ name: z.string().max(100) }).parse(req.params);
+    return restoreBackup({ ...backups, workspace: vault, name, day: vault.today() });
+  });
   app.get("/api/backup", async (request, reply) => {
     const directory = await fs.mkdtemp(path.join(os.tmpdir(), "todo-backup-"));
     const file = path.join(directory, "todo.sqlite");

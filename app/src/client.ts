@@ -41,6 +41,13 @@ export async function call<T = unknown>(
   } else if (operation === "createToken") {
     method = "POST";
     url = "/api/tokens";
+  } else if (operation === "listBackups") {
+    method = "GET";
+    url = "/api/backups";
+  } else if (operation === "restoreBackup") {
+    method = "POST";
+    url = `/api/backups/${encodeURIComponent((payload as { name: string }).name)}/restore`;
+    body = {};
   } else if (operation === "revokeToken") {
     method = "POST";
     url = `/api/tokens/${encodeURIComponent((payload as { id: string }).id)}/revoke`;
@@ -107,6 +114,7 @@ export async function call<T = unknown>(
       "today",
       "versions",
       "listTokens",
+      "listBackups",
       "createToken",
       "revokeToken",
     ].includes(operation)

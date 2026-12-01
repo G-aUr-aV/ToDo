@@ -3,11 +3,14 @@ import { existsSync } from "node:fs";
 import { Auth } from "./auth";
 import { createServer } from "./app";
 import { openWorkspace, runtimeConfig } from "./runtime";
+import { dailyBackup } from "../migration/storage";
 async function main() {
   let storage: Awaited<ReturnType<typeof openWorkspace>> | undefined;
   try {
-    const { port, host, root, state, publicOrigin } = runtimeConfig();
+    const { port, host, root, state, backups, publicOrigin } = runtimeConfig();
     storage = await openWorkspace(root, state);
+    const opened = storage;
+    const backup = { state: opened.state, backups, check: opened.check };
     const auth = new Auth(state);
     const loginFile = await auth.initialize();
     if (loginFile)
@@ -15,6 +18,7 @@ async function main() {
     const app = await createServer({
       vault: storage.workspace,
       auth,
+      backups: backup,
       publicOrigin,
       clientDir: existsSync("dist/client")
         ? path.resolve("dist/client")
@@ -23,10 +27,19 @@ async function main() {
     await app.listen({ port, host });
     console.log("Todo is ready at " + publicOrigin);
     console.log("SQLite workspace: " + state);
+    // Checks hourly so a day missed while Todo was stopped is caught up soon after start.
+    const daily = () =>
+      dailyBackup({ ...backup, day: opened.workspace.today() }).catch((error) =>
+        console.error("Todo could not save the daily backup: " + (error as Error).message),
+      );
+    void daily();
+    const backupTimer = setInterval(daily, 60 * 60_000);
+    backupTimer.unref();
     let closing = false;
     const stop = async () => {
       if (closing) return;
       closing = true;
+      clearInterval(backupTimer);
       await app.close();
       await auth.flush();
       await storage?.close();

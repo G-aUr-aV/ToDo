@@ -25,7 +25,7 @@ The import takes a temporary writer lock in the old vault. Use the same in-conta
 
 ## Operation and backup
 
-`docker compose logs --tail=50 todo` shows startup information. `/healthz` reports liveness and `/readyz` reports workspace readiness. Browser sessions survive restart. Settings provides a database download. For the full database and account state, stop the server and run the packaged CLI with a private backup bind mount.
+`docker compose logs --tail=50 todo` shows startup information. `/healthz` reports liveness and `/readyz` reports workspace readiness. Browser sessions survive restart. Todo saves a daily backup to the host folder in `TODO_BACKUP_PATH` (mounted at `/backups`) and keeps the 7 newest; **Settings → Data** restores them. Settings also provides a database download. For the full database and account state, stop the server and run the packaged CLI with a private backup bind mount.
 
 ```sh
 docker compose stop todo

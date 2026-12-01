@@ -7,8 +7,10 @@ import { randomUUID } from "node:crypto";
 import { SqliteWorkspace } from "../core/sqlite-workspace";
 import { Auth } from "../server/auth";
 import { createServer } from "../server/app";
-async function fixture(t: test.TestContext, withClient = false) {
+import { dailyBackup } from "../migration/storage";
+async function fixture(t: test.TestContext, withClient = false, withBackups = false) {
   const dir = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "todo-http-test-"));
+  const backups = withBackups ? { state: dir, backups: dir + "-backups", check: () => {} } : undefined;
   const vault = new SqliteWorkspace(path.join(dir, "todo.sqlite")).start();
   const auth = new Auth(path.join(dir, "state"));
   const loginFile = (await auth.initialize())!;
@@ -29,12 +31,14 @@ async function fixture(t: test.TestContext, withClient = false) {
     auth,
     publicOrigin: origin,
     clientDir,
+    backups,
   });
   t.after(async () => {
     await app.close();
     await auth.flush();
     await vault.close();
     await fs.rm(dir, { recursive: true, force: true });
+    await fs.rm(dir + "-backups", { recursive: true, force: true });
   });
   const headers = {
     host: "localhost:4310",
@@ -58,6 +62,7 @@ async function fixture(t: test.TestContext, withClient = false) {
     headers: { ...headers, cookie, "x-todo-csrf": session.csrf },
     cookie,
     dir,
+    backups,
   };
 }
 test("authentication protects workspace data and uses HttpOnly SameSite session cookies", async (t) => {
@@ -417,4 +422,20 @@ test("every signed-in API response renews the week-long cookie", async (t) => {
   const res = await f.app.inject({ url: "/api/workspace", headers: f.headers });
   assert.equal(res.statusCode, 200);
   assert.equal(res.cookies.find((c) => c.name === "todo_session")?.maxAge, 604800);
+});
+
+test("daily backups are listed and restored in place through the signed-in API", async (t) => {
+  const f = await fixture(t, false, true);
+  await f.vault.createTask({ requestId: randomUUID(), title: "Saved in backup" });
+  await dailyBackup({ ...f.backups!, day: f.vault.today() });
+  await f.vault.createTask({ requestId: randomUUID(), title: "Added later" });
+  const list = await f.app.inject({ url: "/api/backups", headers: f.headers });
+  assert.equal(list.statusCode, 200);
+  const [daily] = list.json();
+  assert.equal(daily.name, "todo-" + f.vault.today());
+  const outside = await f.app.inject({ method: "POST", url: "/api/backups/..%2Fstate/restore", headers: f.headers, payload: {} });
+  assert.equal(outside.statusCode, 404);
+  const restored = await f.app.inject({ method: "POST", url: `/api/backups/${daily.name}/restore`, headers: f.headers, payload: {} });
+  assert.equal(restored.statusCode, 200);
+  assert.deepEqual((await f.vault.snapshot()).tasks.map((task) => task.title), ["Saved in backup"]);
 });

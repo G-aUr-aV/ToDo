@@ -2,11 +2,18 @@ import type { Appearance } from "./appearance";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import type { Snapshot, Preferences } from "../core/model";
+import type { BackupInfo } from "../migration/storage";
 import { call } from "./client";
 import { NotificationPreference } from "./Reminders";
 import { Banner, Button, Field, Icon, Modal, copyText, download, errorMessage } from "./components";
 type TokenInfo = { id: string; name: string; createdAt: string; lastUsedAt: string | null };
 type Created = { token: string; info: TokenInfo; endpoint: string };
+const backupLabel = (b: BackupInfo) =>
+  b.beforeRestore
+    ? "Before restore"
+    : new Date(b.day + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+const fileSize = (bytes: number) =>
+  bytes < 1_048_576 ? Math.ceil(bytes / 1024) + " KB" : (bytes / 1_048_576).toFixed(1) + " MB";
 
 const sections = [
   ["appearance", "Appearance", "sun"],
@@ -194,8 +201,11 @@ export function Settings({
   useEffect(() => {
     if (!dirty.current) setPreferences(s.preferences);
   }, [s.preferences]);
+  const [backups, setBackups] = useState<BackupInfo[] | null>(null);
+  const [backupError, setBackupError] = useState("");
   useEffect(() => {
     void call<TokenInfo[]>("listTokens").then(setTokens, () => undefined);
+    void call<BackupInfo[]>("listBackups").then(setBackups, (e) => setBackupError(errorMessage(e)));
   }, []);
   // A half-typed issue link keeps its last saved value so other settings still save.
   const linkValid = (v: string) => v === "" || (/^https?:\/\//.test(v) && v.includes("{key}"));
@@ -254,6 +264,21 @@ export function Settings({
       onNotice("Agent disconnected");
     } catch (e) {
       onNotice(errorMessage(e));
+    }
+  }
+  async function restoreBackup(b: BackupInfo) {
+    const when = backupLabel(b) + ", " + new Date(b.createdAt).toLocaleString();
+    if (!window.confirm(`Replace all tasks, projects and history with the backup from ${when}? Todo saves a copy of the current data first.`))
+      return;
+    setBusy(true);
+    try {
+      await call("restoreBackup", { name: b.name });
+      setBackups(await call<BackupInfo[]>("listBackups"));
+      onNotice("Backup restored");
+    } catch (e) {
+      onNotice(errorMessage(e));
+    } finally {
+      setBusy(false);
     }
   }
   const navigation = useRef<HTMLElement>(null);
@@ -499,7 +524,22 @@ export function Settings({
                   <Icon name="download" /> Download database
                 </a>
               </Row>
-              <Row label="Back up and restore" hint="Run these from the Todo checkout with the server state directory. The full backup includes private sign-in and agent credentials.">
+              <Row label="Daily backups" hint="Todo saves one each day and keeps the 7 newest. Restoring replaces tasks, projects and history after saving a copy of the current data. Your sign-in stays.">
+                {backupError ? <span className="muted">{backupError}</span> : backups?.length === 0 && <span className="muted">No backups yet</span>}
+              </Row>
+              {backups?.map((b) => (
+                <div className="token-row" key={b.name}>
+                  <Icon name="archive" tone="muted" />
+                  <strong>{backupLabel(b)}</strong>
+                  <span className="muted">
+                    {new Date(b.createdAt).toLocaleString()} · {fileSize(b.size)}
+                  </span>
+                  <Button kind="ghost" disabled={busy} onClick={() => void restoreBackup(b)}>
+                    Restore
+                  </Button>
+                </div>
+              ))}
+              <Row label="Back up and restore" hint="Run these from the Todo checkout with the server state directory. A full restore also brings back sign-in and agent credentials.">
                 <details className="backup-steps">
                   <summary>Backup and restore commands</summary>
                   <ol>
