@@ -91,7 +91,7 @@ Errors use `{ "error": { "status", "code", "message", "current"? } }`. Check the
 | `428 REVISION_REQUIRED` | Fetch the current task and include its revision |
 | `409 CONFLICT` | Preserve the intended change, fetch/review the current task; no automatic merge, blind retry or force overwrite |
 | Validation, duplicate ID, read-only/invalid note | Explain the concrete problem; do not guess an identity, coerce an unsupported repeat rule or rewrite storage directly |
-| Unavailable vault, writer lease or service | Keep useful read-only results; report the blocked write without creating/replacing a service |
+| Unavailable database, writer lease or service | Keep useful read-only results; report the blocked write without creating/replacing a service |
 | Network failure after sending a mutation | Read back by UUID first; replay a create only with the same `requestId`. Reapply an update only after reviewing whether it already took effect and whether intervening changes matter |
 
 An operation can persist completion while recording a recurrence diagnostic. Verify the successor through `nextOccurrenceId` and fresh `diagnostics`; report saved completion and paused recurrence separately.

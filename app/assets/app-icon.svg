@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#6976ff"/>
+      <stop offset="0.42" stop-color="#b6a2ff"/>
+      <stop offset="0.74" stop-color="#ffb0a8"/>
+      <stop offset="1" stop-color="#ffd59b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff7e2" stop-opacity="0.95"/>
+      <stop offset="0.42" stop-color="#ffdca6" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#ffb894" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sun" cx="0.36" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#fff0d8"/>
+    </radialGradient>
+    <linearGradient id="tick" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff8a52"/>
+      <stop offset="1" stop-color="#e04f86"/>
+    </linearGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#7a3f6e" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <ellipse cx="256" cy="500" rx="330" ry="150" fill="#fff" opacity="0.2"/>
+  <g transform="translate(256 262) scale(0.92) translate(-256 -256)">
+    <line x1="62" y1="368" x2="450" y2="368" stroke="#fff" stroke-opacity="0.5" stroke-width="6" stroke-linecap="round"/>
+    <path d="M353.5 229 A170 170 0 0 1 426 368" fill="none" stroke="#fff" stroke-opacity="0.7" stroke-width="10" stroke-linecap="round" pathLength="6" stroke-dasharray="0 1"/>
+    <path d="M86 368 A170 170 0 0 1 353.5 229" fill="none" stroke="#fff" stroke-opacity="0.95" stroke-width="13" stroke-linecap="round"/>
+    <circle cx="353.5" cy="229" r="128" fill="url(#glow)"/>
+    <circle cx="353.5" cy="229" r="70" fill="url(#sun)" filter="url(#soft)"/>
+    <path d="M322 231 l21 21 l38 -42" fill="none" stroke="url(#tick)" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

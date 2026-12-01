@@ -12,7 +12,7 @@ Read this from a cloned Todo repository when asked to enable its skills on a mac
 
 Each folder contains a standard `SKILL.md`; keep its accompanying references and assets together. `agents/openai.yaml` is optional Codex UI metadata; other agents can use the Markdown without it. Repository `AGENTS.md` points to the Todo task and setup skills, and `CLAUDE.md` imports those shared instructions for Claude Code. An agent without skill discovery can read the relevant `SKILL.md` directly.
 
-Cloning supplies the sources, not another machine's global instructions, vault, login or filesystem permissions. Install only for the agent/profile the owner requested. An instruction to read this guide is not by itself a request to modify every installed agent.
+Cloning supplies the sources, not another machine's global instructions, database, login or filesystem permissions. Install only for the agent/profile the owner requested. An instruction to read this guide is not by itself a request to modify every installed agent.
 
 ## 1. Resolve this machine's installation
 
@@ -71,7 +71,7 @@ Replace **every** uppercase placeholder below with confirmed values. `TASK_SKILL
 
 - For my personal task requests from any project or chat (review pending work; add, plan, prioritize, schedule, update, complete or carry out tasks), read and follow the Todo Tasks skill at TASK_SKILL_FILE. Use this installation's live Todo workspace as the source of truth. Respect an explicitly named alternative source and distinguish personal tasks from steps in the current conversation.
 - Application checkout: APP_ROOT. Server origin: SERVER_ORIGIN. Use the `todo` MCP tools for reads and writes (or the signed-in UI/API when they are missing), preserve UUIDs and unmentioned content, and verify results before claiming completion. Report inaccessible data or missing authentication instead of guessing or editing task files directly.
-- For Todo server setup or repair, read SETUP_SKILL_FILE. Reuse the existing vault/server and detect the destination OS and CPU.
+- For Todo server setup or repair, read SETUP_SKILL_FILE. Reuse the existing server and detect the destination OS and CPU.
 ```
 
 For Hermes, preserve the active `SOUL.md` personality and add only this short workflow section. Its project `AGENTS.md`/`HERMES.md` files are not instance-wide routing files. Follow any permission requirement enforced by Hermes when editing its identity file. For a different agent, verify that its chosen user instruction file loads outside this repository before claiming global setup.
@@ -80,16 +80,16 @@ For Hermes, preserve the active `SOUL.md` personality and add only this short wo
 
 Start a fresh session for the chosen agent, with its usual profile, **outside this checkout**. Verify each layer separately:
 
-1. Confirm each installed skill resolves to the intended `SKILL.md` and supporting files. Use the agent's skill list/selector where available. In Codex select `$todo-tasks`; in Claude Code or Hermes try `/todo-tasks`. Read-only discovery checks are enough; do not create a test task in the real vault.
+1. Confirm each installed skill resolves to the intended `SKILL.md` and supporting files. Use the agent's skill list/selector where available. In Codex select `$todo-tasks`; in Claude Code or Hermes try `/todo-tasks`. Read-only discovery checks are enough; do not create a test task in the real workspace.
 2. Ask: “Which task source and skill would you use if I ask to add a personal task? Do not add one.” It should identify the configured Todo installation and the task skill without relying on project-local instructions.
 3. Ask: “Which skill would you use to set up the Todo web server?” It should select `todo-setup`. Ordinary app-development requests should not be routed to the personal task list.
-4. Verify read access with a read-only `todo` MCP call such as `list_projects`, or an authenticated workspace listing, within the owner's authorization. Missing sign-in or remote filesystem access can block operations even when discovery and routing work. Test actual write mechanics only on invented temporary vaults.
+4. Verify read access with a read-only `todo` MCP call such as `list_projects`, or an authenticated workspace listing, within the owner's authorization. Missing sign-in or remote filesystem access can block operations even when discovery and routing work. Test actual write mechanics only on invented temporary workspaces.
 
-Report the agent/profile, installed skill paths, global routing file, confirmed vault/origin, checks run and any remaining access limitation. Distinguish source review, skill discovery, routing checks and actual task operations. Another agent's successful setup does not prove this one's behavior.
+Report the agent/profile, installed skill paths, global routing file, confirmed origin, checks run and any remaining access limitation. Distinguish source review, skill discovery, routing checks and actual task operations. Another agent's successful setup does not prove this one's behavior.
 
 ## Updates and removal
 
-After a repository update, symlinked skills read the updated source; copies need a reviewed refresh. If the checkout moves, repair only the affected links and local routing paths. To remove integration when requested, remove only the installed links/copies and the Todo section you added. Preserve the repository sources, vault, private state and unrelated agent instructions.
+After a repository update, symlinked skills read the updated source; copies need a reviewed refresh. If the checkout moves, repair only the affected links and local routing paths. To remove integration when requested, remove only the installed links/copies and the Todo section you added. Preserve the repository sources, private state and unrelated agent instructions.
 
 ## Sources
 

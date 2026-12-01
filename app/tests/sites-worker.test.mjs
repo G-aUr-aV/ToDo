@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
-import { access } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { access, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import worker from "../worker/index.js";
 
 test("serves existing static assets without a fallback", async () => {
@@ -61,8 +65,13 @@ test("does not turn missing API or write requests into the app shell", async () 
   }
 });
 
-test("emits the files required by Sites packaging", async () => {
-  await access(new URL("../dist/client/index.html", import.meta.url));
-  await access(new URL("../dist/server/index.js", import.meta.url));
-  await access(new URL("../dist/.openai/hosting.json", import.meta.url));
+test("emits the files required by Sites packaging", async (t) => {
+  const dist = await mkdtemp(path.join(os.tmpdir(), "todo-sites-"));
+  t.after(() => rm(dist, { recursive: true, force: true }));
+  await mkdir(path.join(dist, "client"));
+  await writeFile(path.join(dist, "client", "index.html"), "<title>Todo</title>");
+  const script = fileURLToPath(new URL("../scripts/prepare-sites-build.mjs", import.meta.url));
+  execFileSync(process.execPath, [script, dist], { stdio: "ignore" });
+  await access(path.join(dist, "server", "index.js"));
+  await access(path.join(dist, ".openai", "hosting.json"));
 });

@@ -10,7 +10,7 @@
     "dev": "node scripts/dev.mjs",
     "build": "vite build && node scripts/build-node.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test --test-isolation=none tests/*.test.ts",
+    "test": "node --import tsx --test --test-isolation=none tests/*.test.ts tests/*.test.mjs",
     "check": "npm run typecheck && npm test && npm run build && npm run test:setup",
     "start": "node scripts/start.mjs",
     "migrate": "node dist/server/storage-cli.cjs import",
@@ -18,7 +18,9 @@
     "restore": "node dist/server/storage-cli.cjs restore",
     "server:dev": "node --import tsx server/main.ts",
     "setup": "node scripts/setup.mjs",
-    "test:setup": "node scripts/local-smoke.mjs"
+    "test:setup": "node scripts/local-smoke.mjs",
+    "demo": "node scripts/demo-workspace.mjs",
+    "assets": "node scripts/render-assets.mjs"
   },
   "dependencies": {
     "@fastify/cookie": "11.1.3",

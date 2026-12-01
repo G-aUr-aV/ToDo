@@ -25,14 +25,14 @@ Use **Node 24.18 or newer in the Node 24 line** and npm on the server. On macOS/
 
 ## Reuse or start the server
 
-If the chosen origin's `/readyz` succeeds and `/` loads, reuse it. A healthy existing Docker deployment also counts; do not start Node against its vault. If the address is not reachable, identify the cause before starting a replacement. Inspect only relevant non-secret settings, service status and listen ports; never dump `.env`, owner state, browser cookies or `initial-login.txt` into chat or logs.
+If the chosen origin's `/readyz` succeeds and `/` loads, reuse it. A healthy existing Docker deployment also counts; do not start Node against its state directory. If the address is not reachable, identify the cause before starting a replacement. Inspect only relevant non-secret settings, service status and listen ports; never dump `.env`, owner state, browser cookies or `initial-login.txt` into chat or logs.
 
 For a fresh local install, use `npm start` from the source root. This installs locked dependencies, builds and starts the server, creating a fresh SQLite database and private state when needed. Preserve existing `.env`, notes, credentials and recovery state; never point tests at real tasks. Use the environment's supported persistent terminal/process mechanism and report its lifetime. Starting a terminal process does not configure login autostart. If Docker is requested and available, follow `docs/docker.md` and reuse existing mounts/state. Keep one server per workspace.
 
-`VAULT_PATH`/`STATE_PATH` for Node are relative to `app/`; private state stays outside the vault. Set both `PORT` and `PUBLIC_ORIGIN` for a custom port. Keep the generated initial login private: tell the user the local file path and let them sign in/change it. Do not read the password aloud or paste it. For an existing Markdown workspace use the dry run, cutover backup and explicit importer in docs/setup.md. Preserve the original source and private state.
+`STATE_PATH` for Node is relative to `app/`. Set both `PORT` and `PUBLIC_ORIGIN` for a custom port. Keep the generated initial login private: tell the user the local file path and let them sign in/change it. Do not read the password aloud or paste it. For an existing Markdown workspace use the dry run, cutover backup and explicit importer in docs/setup.md. Preserve the original source and private state.
 
 ## Verify
 
-Check `/readyz` and open `/` at the configured origin in a browser. Verify sign-in with an existing authorized session or let the owner enter credentials privately. Run `npm run check` with temporary vaults for code changes.
+Check `/readyz` and open `/` at the configured origin in a browser. Verify sign-in with an existing authorized session or let the owner enter credentials privately. Run `npm run check` with temporary workspaces for code changes.
 
 Report the server URL, whether the server was reused or started, and the checks performed.
