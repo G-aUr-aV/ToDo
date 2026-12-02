@@ -7,11 +7,15 @@ description: Audit or harden a GitHub repository's public presentation, default-
 
 Identify the exact target owner, repository, remote, default branch, and requested changes. Treat reference repositories as read-only. Check the worktree and existing rules before choosing what to change. A review does not authorize changing settings, dismissing alerts, pushing, or deploying.
 
+## Account-wide runs
+
+Use the authenticated owner inventory, including private repositories, and identify forks, archives and data-only vaults before assigning changes. For a read-only baseline, run `python3 scripts/inventory.py OWNER` from this skill directory. Repeat `--repo NAME` to limit a replay. Keep the resulting JSON in a private temporary directory. It includes private repository and alert metadata. Compare existing PRs before opening another dependency fix. Give each repository one content owner and verify shared settings centrally.
+
 ## Inspect once
 
 - Compare the public Code and About pages with the README and shipped product. Verify the description, topics, homepage, badges, install instructions, license, and release links. Keep private deployments and personal paths out of public metadata.
 - Use the GitHub API or CLI for effective settings. Read repository metadata, `rules/branches/BRANCH`, classic branch protection, `community/profile`, `private-vulnerability-reporting`, and the current default-branch commit's check runs. Inspect actual workflow files. Distinguish an empty result from a permission error or unsupported feature. Use Chrome for UI checks when requested.
-- Read CodeQL, Dependabot, and secret scanning separately. The Security and quality badge can combine categories. Record open counts, alert IDs, analyzed refs, and relevant commit or check links. Never print secret values.
+- Read CodeQL, Dependabot, and secret scanning separately. The Security and quality badge can combine categories. Record open counts, alert IDs, analyzed refs, and relevant commit or check links. Paginate alert, check and repository lists. Preserve disabled scanning, missing analysis and access errors as distinct from zero open alerts. Never print secret values.
 
 ## Choose changes that fit the repository
 
