@@ -30,6 +30,7 @@ def inspect(repo):
     sha = read(root + "/commits/" + branch, ".sha")
     data = dict(repo, sha=sha)
     singles = {
+        "security_and_analysis": ("", ".security_and_analysis"),
         "classic_protection": ("/branches/" + branch + "/protection",
                                "{allow_force_pushes,allow_deletions,required_status_checks,enforce_admins}"),
         "community": ("/community/profile", ".files | with_entries(.value |= (. != null))"),
@@ -75,7 +76,7 @@ def main():
         source = "user/repos?affiliation=owner"
     else:
         source = "orgs/" + args.owner + "/repos?type=all"
-    repos = read(source, ".[] | {full_name,owner:.owner.login,visibility,archived,fork,default_branch,description,topics,homepage,license:.license.spdx_id,security_and_analysis}", pages=True)
+    repos = read(source, ".[] | {full_name,owner:.owner.login,visibility,archived,fork,default_branch,description,topics,homepage,license:.license.spdx_id}", pages=True)
     if not isinstance(repos, list):
         parser.exit(1, "Unable to enumerate owned repositories: " + str(repos) + "\n")
     repos = [r for r in repos if r["owner"].casefold() == args.owner.casefold()]
