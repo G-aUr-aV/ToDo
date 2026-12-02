@@ -278,7 +278,8 @@ export async function createServer({
     reply.raw.writeHead(200, {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache",
-      Connection: "keep-alive",
+      // Keep the stream open until its response ends, then close its dedicated socket.
+      Connection: "close",
       "X-Accel-Buffering": "no",
     });
     reply.raw.write(": connected\n\n");
