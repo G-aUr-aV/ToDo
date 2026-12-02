@@ -20,7 +20,7 @@ See [architecture](architecture.md), [vault format](vault-format.md), [UX](ux.md
 
 ## Local development
 
-Install dependencies and build with `npm run setup`. Point `STATE_PATH` at an unused temporary directory before running `npm run dev`. Paths are relative to `app/` unless absolute. The UI listens at http://localhost:4173 and the API at port 4313.
+Install dependencies and build with `npm --prefix app run setup`. Point `STATE_PATH` at an unused temporary directory before running `npm --prefix app run dev`. Paths are relative to `app/` unless absolute. The UI listens at http://localhost:4173 and the API at port 4313.
 
 Never use the owner's database or private state for task-writing tests. Keep one server per state directory, and preserve running installations while developing.
 
@@ -29,7 +29,7 @@ To look at the built app with realistic data, run `npm --prefix app run demo`. I
 ## Repeatable checks
 
 ```sh
-npm run check
+npm --prefix app run check
 ```
 
 `check` runs TypeScript, core/API/setup/UI-logic tests, the production build and a real HTTP startup smoke. The smoke exercises authentication, SQLite persistence, recurrence/checklists, live event shutdown and restart behavior against invented temporary data. It needs loopback access.
@@ -40,7 +40,7 @@ To include dependency installation from a clean temporary checkout:
 TODO_SMOKE_CLEAN_INSTALL=1 npm --prefix app run test:setup
 ```
 
-CI runs `check` and builds the Docker image. For isolated Docker image and Compose-helper checks, follow the [Docker runbook](docker.md). Results go to standard output.
+CI uses the Node version in `.node-version`, runs `check`, and builds the Docker image. For isolated Docker image and Compose-helper checks, follow the [Docker runbook](docker.md). Results go to standard output.
 
 ## Browser acceptance
 
