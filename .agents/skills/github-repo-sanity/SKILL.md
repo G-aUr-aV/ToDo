@@ -26,9 +26,14 @@ Use the authenticated owner inventory, including private repositories, and ident
 
 ## Triage and verify
 
-For Dependabot, match each advisory range to the installed lockfile version and trace its direct parent. Separate package presence from application reachability. Use the smallest compatible update and rerun the ecosystem audit, build, and app tests.
+An alert is a finding to verify. Inspect the advisory or scanner trace, the affected code or resolved version, and the supported entry points before deciding whether to change anything. Record the evidence and decision by alert ID.
 
-For CodeQL, trace the source, validation, sink, and runtime entry point for each finding. Group duplicates while preserving every alert ID. Distinguish an analyzer false positive from code that exists but is outside the shipped entry points. Fix reachable defects. Remove retired paths only after confirming callers and preserving coverage of supported behavior. Avoid global suppressions and leave uncertain findings open.
+- **Confirmed and actionable.** Fix the defect or apply a compatible update, then verify it.
+- **False positive.** Document why the evidence disproves the finding and leave the code as it is. Dismiss the alert only when authorized, with the evidence in the dismissal reason.
+- **Valid with limited exposure.** Record why the affected code is rarely used or unreachable. Patch or remove it when justified.
+- **Uncertain.** Leave the alert open and identify what evidence is missing.
+
+For Dependabot, match the advisory range to the resolved lockfile versions and trace their direct parents. For CodeQL, follow the input through validation to the flagged operation and check whether the shipped app reaches it. Group findings with the same root cause while preserving each alert ID. Before removing retired code, confirm its callers and preserve coverage of supported behavior. Avoid blanket suppressions.
 
 Check tracked files, ignore rules, and the exact staged diff for live databases, vaults, account state, backups, tokens, and generated output. Run project checks against invented data. When authorized to push, verify the remote commit and wait for relevant CI and security scans. Report the scan's actual state separately from local results. Re-read applied repository rules instead of inferring success from a settings response.
 
