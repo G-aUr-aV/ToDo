@@ -1,6 +1,7 @@
 # Todo
 
 [![Validate Todo web app](https://github.com/G-aUr-aV/ToDo/actions/workflows/build.yml/badge.svg)](https://github.com/G-aUr-aV/ToDo/actions/workflows/build.yml)
+[![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-4B32C3)](https://deepwiki.com/G-aUr-aV/ToDo)
 
 A personal planner for a regular browser tab. Today shows the work you planned and any deadlines that need attention. One Node server stores tasks, projects, preferences and task history in SQLite. Browser tabs and MCP clients use the same workspace.
 
