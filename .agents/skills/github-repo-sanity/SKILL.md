@@ -24,6 +24,18 @@ Use the authenticated owner inventory, including private repositories, and ident
 - Give users clear setup and tests in the README. Add a security policy backed by a working private reporting channel, then add contribution guidance, issue and PR templates, and a changelog or release process when maintainership warrants them. Use releases for real deliverables. Adopt CODEOWNERS, a code of conduct, signed provenance, or stronger branch gates when the project has a concrete use for them.
 - For examples, Daily Reminders has an Android CI badge, development and privacy docs, private vulnerability reporting, issue and PR templates, Dependabot configuration, and a changelog. Memex has CI, contributor and security guidance, issue and PR templates, and a changelog. Recheck current settings before borrowing their conventions.
 
+## Ask DeepWiki
+
+For public README reviews, check for an existing DeepWiki link. Recommend the badge where readers would benefit from tracing setup, architecture or behavior across files. For a shortlist, use GitHub creation dates when filtering by year, separate existing badges from candidates and wait for the user's selection. Skip private repositories. Do not submit a repository for indexing or connect an account without authorization.
+
+Verify the canonical owner and repository spelling on GitHub. Open the public destination signed out and confirm it shows documentation for that repository. A badge image or HTTP 200 alone proves nothing about indexing. Report a request-to-index page as pending and a rate limit or access error as unverified. Defer adding the badge until the wiki works. [DeepWiki public repository guidance](https://docs.devin.ai/work-with-devin/deepwiki)
+
+When README changes are in scope, place one badge beside CI or other project links, keeping the primary download prominent. Replace both placeholders in this Markdown with the canonical GitHub path.
+
+```markdown
+[![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-4B32C3)](https://deepwiki.com/OWNER/REPO)
+```
+
 ## Triage and verify
 
 An alert is a finding to verify. Inspect the advisory or scanner trace, the affected code or resolved version, and the supported entry points before deciding whether to change anything. Record the evidence and decision by alert ID.
